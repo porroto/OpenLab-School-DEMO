@@ -1,0 +1,87 @@
+{
+  "theme": "Light Theme",
+  "archetype": "Archetype 4 (Swiss & High-Contrast) + Archetype 1 (Organic & Trust) Blend",
+  "design_philosophy": "A blend of clean EdTech, university-grade academic credibility, student-centered energy, and subtle futuristic Web3 design. Web3 elements should feel like verified academic credentials, not speculative crypto.",
+  "typography": {
+    "heading_font": "Outfit",
+    "body_font": "Manrope",
+    "notes": "Avoid Inter/Roboto. Use Outfit for a clean, tech-forward but academic heading style. Use Manrope for highly legible body text and dashboard data.",
+    "hierarchy": {
+      "h1": "text-5xl md:text-6xl tracking-tight font-bold",
+      "h2": "text-3xl md:text-4xl tracking-tight font-semibold",
+      "h3": "text-2xl md:text-3xl font-semibold",
+      "body": "text-base leading-relaxed",
+      "labels": "text-xs tracking-[0.2em] uppercase font-bold text-slate-500"
+    }
+  },
+  "color_palette": {
+    "base": {
+      "background": "#F8FAFC", 
+      "surface": "#FFFFFF",
+      "surface_alt": "#F1F5F9"
+    },
+    "primary": {
+      "navy_deep": "#0A192F",
+      "navy_muted": "#1E293B",
+      "calm_blue": "#2563EB",
+      "sky_blue": "#38BDF8"
+    },
+    "accents": {
+      "academic_gold": "#F59E0B",
+      "academic_crimson": "#E11D48",
+      "verified_green": "#10B981"
+    },
+    "text": {
+      "primary": "#0F172A",
+      "secondary": "#475569",
+      "on_dark": "#F8FAFC"
+    },
+    "gradients": {
+      "web3_subtle": "bg-gradient-to-br from-blue-600 via-blue-500 to-cyan-400",
+      "badge_gold": "bg-gradient-to-tr from-amber-500 to-yellow-300"
+    }
+  },
+  "layout_patterns": {
+    "public_site": {
+      "spacing": "Generous spacing (py-24, gap-12).",
+      "hero_treatment": "Academic Credibility + Subtle Web3: Use a crisp, high-contrast Deep Navy (#0A192F) background for the top hero section. Overlay with a subtle, low-opacity abstract digital network mesh (using the provided abstract blue images as a very faint background or mask). In the center or split-pane, feature a 'floating' glassmorphism card that represents a 'Verified Academic Badge' (S.A.T.) glowing slightly with a calm blue drop shadow. This visually communicates 'blockchain verification' without using generic purple 3D crypto art.",
+      "sections": [
+        "Mission: Clean white background, bold typography, authentic classroom photography.",
+        "How-it-works: Step-by-step horizontal scroll or connected nodes showing the flow from Teacher to Student to Blockchain Verification.",
+        "S.A.T. Protocol: Bento grid layout highlighting transparency, immutability, and academic ownership.",
+        "Partners/Credibility: Monochrome logo strip with generous padding."
+      ]
+    },
+    "dashboard": {
+      "style": "Bento grids with tight gaps (gap-4 or gap-6). Cardless or very subtle 1px border cards (border-slate-200) with no heavy drop shadows.",
+      "sidebar": "Deep Navy background with white/slate-300 text for high-focus administrative feel.",
+      "teacher_view": "Action-oriented. Prominent 'Issue Badge' CTA. Table/List view for students with clear status indicators.",
+      "student_view": "Profile-centric. 'Badge Wallet' grid displaying earned achievements. Timeline of verifiable evidence.",
+      "verification_ui": "Badges must feature a 'Verified on-chain' visual indicator—a subtle green checkmark or glowing ring, coupled with a stylized hash string (e.g., '0x...8F2A') to establish Web3 credibility humanely."
+    }
+  },
+  "iconography_and_assets": {
+    "library": "@phosphor-icons/react",
+    "style": "Duotone for marketing sections (adds depth). Regular/Fill for dashboard density.",
+    "badge_style": "Geometric, shield, or star-based SVG icons with subtle gradients. Not skeuomorphic, but structured enough to feel official.",
+    "images": {
+      "hero_backgrounds": [
+        {"url": "https://images.pexels.com/photos/20087316/pexels-photo-20087316.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940", "description": "Subtle digital mesh for hero overlay", "category": "hero_bg"},
+        {"url": "https://images.unsplash.com/photo-1746470427686-4c3551f3d689?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2MTJ8MHwxfHNlYXJjaHwyfHxhYnN0cmFjdCUyMGRpZ2l0YWwlMjBuZXR3b3JrJTIwYmx1ZXxlbnwwfHx8fDE3ODMxOTQwNjh8MA&ixlib=rb-4.1.0&q=85", "description": "Abstract pattern for S.A.T explanation section", "category": "section_bg"}
+      ],
+      "classroom_lifestyle": [
+        {"url": "https://images.pexels.com/photos/8197508/pexels-photo-8197508.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940", "description": "Diverse students in lecture hall", "category": "marketing_mission"},
+        {"url": "https://images.pexels.com/photos/5212342/pexels-photo-5212342.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940", "description": "Teacher interacting with students", "category": "marketing_how_it_works"}
+      ],
+      "logos_and_credibility": [
+        {"url": "https://images.unsplash.com/photo-1738464024478-2a60ac914513?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2MjJ8MHwxfHNlYXJjaHwxfHx1bml2ZXJzaXR5JTIwbG9nb3xlbnwwfHx8fDE3ODMxOTQwODN8MA&ixlib=rb-4.1.0&q=85", "description": "University seal example", "category": "partner_logos"}
+      ]
+    }
+  },
+  "component_instructions": {
+    "buttons": "Shadcn buttons. Primary buttons use Deep Navy or Calm Blue. Warning/Destructive use Red. Use rounded-md (not pill).",
+    "cards": "For marketing: use Glassmorphism (backdrop-blur-xl bg-white/70) for floating elements. For dashboard: flat solid white with border-slate-200.",
+    "testing": "All interactive elements (buttons, links, role-switchers, inputs, 'Issue Badge' buttons) MUST include a 'data-testid' attribute (e.g., data-testid='issue-badge-submit')."
+  },
+  "instructions_to_main_agent": "Implement the public marketing pages in standard responsive HTML/Tailwind. Implement the dashboard using Shadcn UI components (Card, Table, Button, Dialog for Badge Issue Modal, Tabs for Role Switcher). Ensure mock authentication toggles between Teacher, Student, Admin, and Family views. The 'Issue Badge' flow must be a functional prototype that shows a success state and updates the student's wallet view. Maintain exact color palette and font choices."
+}
