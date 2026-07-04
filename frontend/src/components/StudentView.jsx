@@ -4,7 +4,7 @@ import { BadgeIcon } from "./BadgeIcon";
 import { BadgeCard } from "./BadgeCard";
 import { CheckCircle2, Share2, ShieldCheck, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 const initials = (name = "") =>
   name.split(" ").map((n) => n[0]).slice(0, 2).join("").toUpperCase();
@@ -105,7 +105,7 @@ export default function StudentView({ initialStudentId }) {
           {students.map((s) => (
             <button
               key={s.id}
-              data-testid={`student-pick-${s.id}`}
+              data-testid={`student-picker-${s.id}`}
               onClick={() => setStudentId(s.id)}
               className={`px-3 py-1.5 rounded-full text-sm border transition ${
                 s.id === studentId
@@ -185,6 +185,9 @@ export default function StudentView({ initialStudentId }) {
                         {selectedBadge.template_name}
                       </DialogTitle>
                     </DialogHeader>
+                    <DialogDescription className="sr-only">
+                      Verified {selectedBadge.category} badge issued by {selectedBadge.teacher_name}.
+                    </DialogDescription>
                     <div className="text-sm text-white/80 mt-1 inline-flex items-center gap-1.5">
                       <CheckCircle2 className="w-4 h-4" /> Verified on-chain
                     </div>

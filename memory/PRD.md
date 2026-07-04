@@ -1,0 +1,49 @@
+# OpenLab · Smart Academic Token (S.A.T.) — Product Requirements
+
+## Original Problem Statement
+Combined public website + role-based dashboard MVP for OpenLabs powered by S.A.T. — a Web3 learning ecosystem that lets teachers issue tamper-proof academic badges to students. Blend of EdTech + academic credibility + subtle Web3. Roles: Teacher, Student, Admin, Family.
+
+## User Choices (from ask_human, Feb 2026)
+- Phase 1 scope: Public homepage + Teacher Issue-Badge flow + Student badge wallet (aha moment)
+- Auth: mock role-switcher (Teacher/Student enabled; Admin/Family "Soon")
+- Persistence: MongoDB
+- Web3: visual only ("verified on-chain" hashes + IPFS CID stubs)
+- Brand: defaults from brief (calm blues + deep navy + academic accents)
+
+## Personas
+- **Teacher (Ms. Chen)** — picks a student, reviews evidence, issues a badge in <1 min.
+- **Student (Maya, Jordan, …)** — sees badges land in their academic wallet with verification metadata.
+- **Admin/School Leader** — impact & adoption reporting (Phase 2).
+- **Family/Parent** — plain-language explanations of what the badge means (Phase 2).
+
+## Architecture
+- Backend: FastAPI + Motor (MongoDB). Idempotent startup seed for 5 students & 6 badge templates.
+- Frontend: React 19 + React Router 7 + Tailwind + shadcn/ui + sonner toasts.
+- No 3rd-party integrations in Phase 1 (all Web3 metadata is visual/stub).
+
+## Phase 1 — Implemented (Feb 2026)
+- Public landing page: navy hero with floating "verified" badge card, Mission, How-it-works (4 steps), S.A.T. Protocol bento, Pilot/CTA section, footer.
+- `/dashboard` shell with role switcher.
+- Teacher view: student list → template grid → evidence review → optional teacher note → "Issue Badge" success state → auto-switch to student wallet.
+- Student view: profile hero (name, grade, wallet), badge wallet grid, badge detail dialog (tx hash + IPFS CID + share/close).
+- Backend endpoints: `/api/students`, `/api/badge-templates`, `/api/evidence/{sid}/{tid}`, `/api/badges` (list, filter by student), `/api/badges/issue`.
+
+## Phase 2 — Backlog
+### P0
+- Admin/School dashboard: badge activity, teacher adoption, verification records, impact metrics
+- Family view: plain-language explanations of earned badges + student growth summary
+### P1
+- Real teacher auth (JWT or Emergent Google login) + class management
+- Class creation, roster import (CSV), invite links
+- Achievement timeline (chronological narrative for student profile)
+- Shareable public badge/identity page (`/badges/:id`)
+- Badge template editor for teachers/admins
+### P2
+- Real wallet-connect + on-chain badge issuance (EAS attestations)
+- IPFS pinning for badge metadata (Pinata / web3.storage)
+- Roadmap + Partners/Grants credibility sections on marketing site
+- STEM/Digital-literacy challenge microsites
+- FERPA/COPPA compliance flows + parent consent
+
+## Test Credentials
+See `/app/memory/test_credentials.md` — mock role switcher, no login.
