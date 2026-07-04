@@ -1,0 +1,43 @@
+{
+  "summary": "First-finish smoke test of OpenLab S.A.T. MVP. Backend seed endpoints and the badge-issue flow work correctly. Full Landing → Dashboard (Teacher issue → auto-switch to Student view → badge detail dialog with tx hash + IPFS CID) journey passes end-to-end via the public URL. Role switcher, template selection, evidence list, note field, and student picker chips all function.",
+  "tested_scope": ["backend", "frontend", "integration"],
+  "passed": [
+    "GET /api/students returns 5 seeded students (200)",
+    "GET /api/badge-templates returns 6 templates (200)",
+    "GET /api/evidence/{sid}/{tid} returns 3 evidence items: Project Submission, Reflection, Quiz (200)",
+    "POST /api/badges/issue creates IssuedBadge with fake tx_hash (0x…) and ipfs_cid (Qm…) (200)",
+    "GET /api/badges?student_id=… lists issued badges for that student (200, isolation confirmed)",
+    "Landing page at / renders with hero 'Recognize real learning'",
+    "'Launch dashboard' CTA navigates to /dashboard",
+    "Role switcher: Teacher and Student enabled; Admin & Family have disabled attr and 'Soon' label",
+    "Teacher view lists 5 student rows and 6 template cards",
+    "Selecting a student + template reveals evidence-list and allows adding note via [data-testid=issue-note]",
+    "Clicking [data-testid=issue-badge-btn] issues badge (toast + tx hash visible) and auto-switches to Student view (~1.4s)",
+    "Student view profile hero shows name, grade, class, short wallet, and badges count = 1",
+    "Badge card displays 'Verified on-chain' pill + short tx hash",
+    "Clicking a badge opens [data-testid=badge-detail-dialog] with template name, issuer, issue date, full tx hash (0x…), IPFS CID (Qm…), Share and Close buttons",
+    "Student picker container [data-testid=student-picker] renders 5 chip buttons and switching updates the hero"
+  ],
+  "failed": [
+    {
+      "area": "Test-id naming (minor)",
+      "issue": "Student picker chip buttons use data-testid pattern 'student-pick-{id}' while review-request expected 'student-picker-{id}'. Functionality is fine; only the id prefix differs. Consider renaming for consistency.",
+      "evidence": "DOM introspection: ['student-pick-a72d969a...','student-pick-c68994de...', …]",
+      "priority": "LOW"
+    },
+    {
+      "area": "Accessibility (minor)",
+      "issue": "Radix DialogContent missing Description/aria-describedby on badge-detail-dialog (console warning).",
+      "evidence": "CONSOLE[warning]: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.",
+      "priority": "LOW"
+    }
+  ],
+  "action_items": [
+    "(Optional) Rename student picker chip testids from 'student-pick-{id}' to 'student-picker-{id}' to match spec.",
+    "(Optional) Add DialogDescription or aria-describedby to badge-detail-dialog to silence Radix a11y warning."
+  ],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "retest_needed": false,
+  "full_testing_deferred": true,
+  "test_credentials": "N/A — mock role switcher, no auth required"
+}
