@@ -164,7 +164,7 @@ const TopBar = () => (
 );
 
 const Wrapper = ({ children }) => (
-  <div className="min-h-screen bg-slate-50">
+  <div data-testid="public-badge-page" className="min-h-screen bg-slate-50">
     <TopBar />
     <main className="max-w-xl mx-auto px-6 py-16">{children}</main>
   </div>

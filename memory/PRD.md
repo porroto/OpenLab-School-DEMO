@@ -28,6 +28,15 @@ Combined public website + role-based dashboard MVP for OpenLabs powered by S.A.T
 - Student view: profile hero (name, grade, wallet), badge wallet grid, badge detail dialog (tx hash + IPFS CID + share/close).
 - Backend endpoints: `/api/students`, `/api/badge-templates`, `/api/evidence/{sid}/{tid}`, `/api/badges` (list, filter by student), `/api/badges/issue`.
 
+## Phase 2 — Iteration 4 (Feb 2026) ✅ · Shareable public badge page + Privacy/consent layer
+- **Public badge page** at `/badges/:id` — visual-only verified credential card that anyone (parents, colleges, employers) can view via a link. Shows only **first name + grade** (never last name or wallet address).
+- **Privacy-by-default gate**: `Student.share_consent` defaults to `false`. Unshared badges show a Lock + "This portfolio is private" state.
+- **Family consent toggle** — Switch in Family view roundtrips `PATCH /api/students/{id}/consent`.
+- **AI audit log** — every AI draft is now written to `ai_drafts` collection with prompt, draft, model, timestamp for full school compliance review.
+- **Admin audit widget** — shows counts of AI drafts + family requests via new `GET /api/admin/audit`.
+- **Share links updated** — Student view badge dialog now copies `${origin}/badges/{id}` (the real public URL).
+- Testing agent iteration_5: **100 % backend + ~100 % frontend** (one MEDIUM test-id fix applied post-report).
+
 ## Phase 2 — Iteration 3 (Feb 2026) ✅ · AI-suggested growth summaries
 - **Claude Sonnet 4.5** (via Emergent Universal LLM Key + `emergentintegrations`) drafts warm, 2-3-sentence teacher responses from student badge history + family request context.
 - **"Draft with AI"** button lives inside the Teacher Inbox Respond dialog; teacher always edits & approves before publishing (matches the "AI suggests, teacher approves" principle).
