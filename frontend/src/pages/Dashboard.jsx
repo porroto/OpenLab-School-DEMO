@@ -4,6 +4,7 @@ import { Sparkles, ArrowLeft } from "lucide-react";
 import RoleSwitcher from "@/components/RoleSwitcher";
 import TeacherView from "@/components/TeacherView";
 import StudentView from "@/components/StudentView";
+import AdminView from "@/components/AdminView";
 
 export default function Dashboard() {
   const [role, setRole] = useState("teacher");
@@ -67,6 +68,7 @@ export default function Dashboard() {
             initialStudentId={activeStudentId}
           />
         )}
+        {role === "admin" && <AdminView key={`a-${refreshKey}`} />}
       </main>
     </div>
   );

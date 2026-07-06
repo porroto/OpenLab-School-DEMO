@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 const ROLES = [
   { key: "teacher", label: "Teacher", Icon: GraduationCap, enabled: true },
   { key: "student", label: "Student", Icon: User, enabled: true },
-  { key: "admin", label: "Admin", Icon: Shield, enabled: false },
+  { key: "admin", label: "Admin", Icon: Shield, enabled: true },
   { key: "family", label: "Family", Icon: Home, enabled: false },
 ];
 

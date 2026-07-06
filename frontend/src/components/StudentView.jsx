@@ -61,7 +61,7 @@ export default function StudentView({ initialStudentId }) {
             </div>
             <div>
               <div className="text-[10px] tracking-[0.2em] uppercase font-bold text-sky-300">
-                Academic Wallet
+                My OpenLab Portfolio
               </div>
               <div className="font-display font-bold text-3xl md:text-4xl mt-1">
                 {student.name}
@@ -69,9 +69,9 @@ export default function StudentView({ initialStudentId }) {
               <div className="text-slate-300 text-sm mt-1">
                 {student.grade} · {student.class_name}
               </div>
-              <div className="mt-3 inline-flex items-center gap-2 rounded-md bg-white/10 border border-white/10 px-2.5 py-1 font-mono-tag text-xs">
+              <div className="mt-3 inline-flex items-center gap-2 rounded-md bg-white/10 border border-white/10 px-2.5 py-1 text-xs">
                 <ShieldCheck className="w-3.5 h-3.5 text-sky-300" />
-                {student.wallet_address}
+                Verified Learning Record
               </div>
             </div>
           </div>
@@ -124,10 +124,10 @@ export default function StudentView({ initialStudentId }) {
         <div className="flex items-end justify-between mb-4">
           <div>
             <div className="text-[10px] tracking-[0.2em] uppercase font-bold text-slate-500">
-              Badge Wallet
+              My OpenLab Portfolio
             </div>
             <div className="mt-1 font-display font-semibold text-xl text-slate-900">
-              Verified academic achievements
+              Verified learning achievements
             </div>
           </div>
         </div>
@@ -138,10 +138,10 @@ export default function StudentView({ initialStudentId }) {
               <Sparkles className="w-6 h-6 text-slate-500" />
             </div>
             <div className="mt-4 font-display font-semibold text-lg text-slate-900">
-              Wallet is empty
+              Portfolio is empty
             </div>
             <div className="text-sm text-slate-500 mt-1 max-w-sm mx-auto">
-              Once a teacher issues a badge to this student, it appears here — verified and permanent.
+              Once a teacher issues a badge, it appears in this portfolio — verified and permanent.
             </div>
           </div>
         ) : (
@@ -210,13 +210,13 @@ export default function StudentView({ initialStudentId }) {
                     <div className="mt-1 text-slate-900">{fmtDateTime(selectedBadge.issued_at)}</div>
                   </div>
                   <div className="col-span-2">
-                    <div className="text-[10px] tracking-[0.2em] uppercase font-bold text-slate-500">Transaction</div>
+                    <div className="text-[10px] tracking-[0.2em] uppercase font-bold text-slate-500">Verification record</div>
                     <div className="mt-1 font-mono-tag text-xs text-slate-700 break-all">
                       {selectedBadge.tx_hash}
                     </div>
                   </div>
                   <div className="col-span-2">
-                    <div className="text-[10px] tracking-[0.2em] uppercase font-bold text-slate-500">IPFS Metadata</div>
+                    <div className="text-[10px] tracking-[0.2em] uppercase font-bold text-slate-500">Metadata record</div>
                     <div className="mt-1 font-mono-tag text-xs text-slate-700 break-all">
                       {selectedBadge.ipfs_cid}
                     </div>

@@ -16,3 +16,5 @@ export const getBadges = (studentId) =>
     .then((r) => r.data);
 export const issueBadge = (payload) =>
   api.post("/badges/issue", payload).then((r) => r.data);
+export const getAdminStats = () =>
+  api.get("/admin/stats").then((r) => r.data);

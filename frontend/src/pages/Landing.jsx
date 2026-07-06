@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import {
   ShieldCheck, Sparkles, GraduationCap, Users, ArrowRight, CheckCircle2,
-  Wallet, Beaker, Award, LineChart, School, ChevronRight,
+  Wallet, Beaker, Award, LineChart, School, ChevronRight, FolderHeart,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -203,7 +203,7 @@ const SATProtocol = () => (
       <div className="lg:col-span-7">
         <div className="grid grid-cols-2 gap-4">
           {[
-            { icon: Wallet, title: "Digital Wallet", body: "Every student has an academic identity that stores badges." },
+            { icon: FolderHeart, title: "OpenLab Portfolio", body: "Every student builds a learning portfolio that stores verified badges." },
             { icon: Beaker, title: "STEM Projects", body: "Recognize real prototyping, iteration, and reflection." },
             { icon: ShieldCheck, title: "Digital Literacy", body: "Award safe, ethical, and effective use of technology." },
             { icon: Award, title: "Community", body: "Peer collaboration, mentorship, and school citizenship." },

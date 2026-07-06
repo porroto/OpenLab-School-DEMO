@@ -1,0 +1,23 @@
+{
+  "name": "OpenLab Portfolio",
+  "description": "Awarded for creating a student learning portfolio in OpenLab.",
+  "image": "ipfs://QmExampleImageHash",
+  "attributes": [
+    { "trait_type": "Level", "value": "Beginner" },
+    { "trait_type": "Category", "value": "Onboarding" },
+    { "trait_type": "Credential Type", "value": "Learning Portfolio" },
+    { "trait_type": "Protocol", "value": "S.A.T. — Smart Academic Token" }
+  ],
+  "properties": {
+    "student_facing_term": "OpenLab Portfolio",
+    "teacher_facing_term": "Learning Portfolio",
+    "technical_layer": "wallet / address / verification key",
+    "school_safe_language": true,
+    "deprecated_terms": [
+      "Digital Wallet",
+      "Crypto Wallet",
+      "Financial Wallet",
+      "Token Account"
+    ]
+  }
+}

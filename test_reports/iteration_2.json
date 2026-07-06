@@ -1,0 +1,22 @@
+{
+  "summary": "Phase 2 (OpenLab Portfolio language + Admin School-Impact dashboard) verified end-to-end. Backend /api/badge-templates renamed, /api/admin/stats returns all required keys, landing/student copy migrated, AdminView renders 4 stat cards + by-category/by-level bars + teacher-adoption-list + verification-records, badge detail uses new labels, Teacher→Student auto-jump works, and Admin recent activity increments after a new issue (3 → 4).",
+  "tested_scope": ["backend", "frontend", "integration"],
+  "passed": [
+    "GET /api/badge-templates: 'OpenLab Portfolio' present with icon 'FolderHeart'; no 'Digital Wallet Setup' template remains",
+    "Startup migration: legacy issued_badges relabeled (verified_badges=3, no 'Digital Wallet' text anywhere)",
+    "GET /api/admin/stats returns total_students, total_templates, total_badges, verified_badges, students_with_portfolios, adoption_rate, active_teachers, by_category, by_level, teacher_adoption, recent_activity",
+    "Landing S.A.T. Protocol shows 'OpenLab Portfolio' and no 'Digital Wallet' string",
+    "RoleSwitcher: Admin enabled and clickable; Family remains disabled ('Soon')",
+    "AdminView renders 4 stat cards (Badges issued=3, Portfolio adoption=60%, Active teachers=1, Badge templates=6), by-category & by-level bars, [data-testid=teacher-adoption-list] visible, [data-testid=verification-records] shows 3 rows with template name, student, teacher, date, Verified pill, and short tx hash",
+    "StudentView copy: 'My OpenLab Portfolio', 'Verified Learning Record', 'Verified learning achievements' all present; no 'Academic Wallet' or 'Digital Wallet' strings; no raw wallet address shown",
+    "Badge detail dialog uses 'Verification record' and 'Metadata record' (no 'Transaction' / 'IPFS Metadata')",
+    "Teacher flow: select student → template → Issue Badge auto-jumps to Student view",
+    "Admin recent_activity increments after new issue (3 → 4 rows on next Admin visit)"
+  ],
+  "failed": [],
+  "action_items": [],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "retest_needed": false,
+  "full_testing_deferred": true,
+  "notes": "'Portfolio is empty' empty-state string not exercised because the selected student had badges; not a blocker. Auth not applicable (mocked role switcher, no login)."
+}

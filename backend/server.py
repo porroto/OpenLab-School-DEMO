@@ -86,7 +86,7 @@ SEED_STUDENTS = [
 ]
 
 SEED_TEMPLATES = [
-    {"name": "Digital Wallet Setup", "category": "Onboarding", "description": "Awarded for setting up a student digital wallet in OpenLab.", "level": "Beginner", "icon": "Wallet", "color": "#2563EB"},
+    {"name": "OpenLab Portfolio", "category": "Onboarding", "description": "Awarded for creating a student learning portfolio in OpenLab.", "level": "Beginner", "icon": "FolderHeart", "color": "#2563EB"},
     {"name": "STEM Project Builder", "category": "STEM", "description": "Completed and presented an end-to-end STEM project with documented evidence.", "level": "Intermediate", "icon": "Beaker", "color": "#0A192F"},
     {"name": "Digital Literacy Champion", "category": "Digital Literacy", "description": "Demonstrated safe, ethical, and effective use of digital tools.", "level": "Intermediate", "icon": "ShieldCheck", "color": "#10B981"},
     {"name": "Peer Collaboration", "category": "Community", "description": "Recognized for outstanding collaboration and peer support.", "level": "Beginner", "icon": "Users", "color": "#F59E0B"},
@@ -124,6 +124,19 @@ async def seed_data():
     if await db.badge_templates.count_documents({}) == 0:
         docs = [BadgeTemplate(**t).model_dump() for t in SEED_TEMPLATES]
         await db.badge_templates.insert_many(docs)
+    # Portfolio language migration: rename any legacy "Digital Wallet Setup" template
+    await db.badge_templates.update_many(
+        {"name": "Digital Wallet Setup"},
+        {"$set": {
+            "name": "OpenLab Portfolio",
+            "description": "Awarded for creating a student learning portfolio in OpenLab.",
+            "icon": "FolderHeart",
+        }},
+    )
+    await db.issued_badges.update_many(
+        {"template_name": "Digital Wallet Setup"},
+        {"$set": {"template_name": "OpenLab Portfolio", "icon": "FolderHeart"}},
+    )
 
 
 # ==================== Routes ====================
@@ -190,6 +203,65 @@ async def issue_badge(payload: IssueBadgeRequest):
     )
     await db.issued_badges.insert_one(badge.model_dump())
     return badge
+
+
+@api_router.get("/admin/stats")
+async def admin_stats():
+    """Aggregate impact metrics for the school-leader dashboard."""
+    total_students = await db.students.count_documents({})
+    total_templates = await db.badge_templates.count_documents({})
+    all_badges = await db.issued_badges.find({}, {"_id": 0}).to_list(5000)
+    total_badges = len(all_badges)
+    verified_badges = sum(1 for b in all_badges if b.get("verified"))
+
+    # Category & level breakdowns
+    by_category, by_level, by_teacher = {}, {}, {}
+    for b in all_badges:
+        by_category[b["category"]] = by_category.get(b["category"], 0) + 1
+        by_level[b["level"]] = by_level.get(b["level"], 0) + 1
+        by_teacher[b["teacher_name"]] = by_teacher.get(b["teacher_name"], 0) + 1
+
+    # Students with at least one badge
+    active_student_ids = {b["student_id"] for b in all_badges}
+    students_with_portfolios = len(active_student_ids)
+    adoption_rate = (
+        round(100 * students_with_portfolios / total_students) if total_students else 0
+    )
+
+    # Recent activity (last 10)
+    recent = sorted(all_badges, key=lambda x: x.get("issued_at", ""), reverse=True)[:10]
+    student_docs = await db.students.find({}, {"_id": 0}).to_list(1000)
+    name_map = {s["id"]: s["name"] for s in student_docs}
+    recent_activity = [
+        {
+            "id": b["id"],
+            "student_name": name_map.get(b["student_id"], "Unknown student"),
+            "template_name": b["template_name"],
+            "category": b["category"],
+            "level": b["level"],
+            "color": b["color"],
+            "icon": b["icon"],
+            "teacher_name": b["teacher_name"],
+            "tx_hash": b["tx_hash"],
+            "issued_at": b["issued_at"],
+            "verified": b.get("verified", True),
+        }
+        for b in recent
+    ]
+
+    return {
+        "total_students": total_students,
+        "total_templates": total_templates,
+        "total_badges": total_badges,
+        "verified_badges": verified_badges,
+        "students_with_portfolios": students_with_portfolios,
+        "adoption_rate": adoption_rate,
+        "active_teachers": len(by_teacher),
+        "by_category": [{"label": k, "count": v} for k, v in sorted(by_category.items(), key=lambda x: -x[1])],
+        "by_level": [{"label": k, "count": v} for k, v in sorted(by_level.items(), key=lambda x: -x[1])],
+        "teacher_adoption": [{"teacher": k, "count": v} for k, v in sorted(by_teacher.items(), key=lambda x: -x[1])],
+        "recent_activity": recent_activity,
+    }
 
 
 app.include_router(api_router)
