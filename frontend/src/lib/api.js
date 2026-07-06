@@ -28,3 +28,5 @@ export const respondFamilyRequest = (id, payload) =>
   api.post(`/family/requests/${id}/respond`, payload).then((r) => r.data);
 export const getFamilyResponseTypes = () =>
   api.get("/family/response-types").then((r) => r.data);
+export const aiDraftResponse = (id, payload) =>
+  api.post(`/family/requests/${id}/ai-draft`, payload).then((r) => r.data);

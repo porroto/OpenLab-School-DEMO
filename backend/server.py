@@ -420,6 +420,61 @@ async def get_response_types():
     return {"request_types": REQUEST_TYPES, "response_types": RESPONSE_TYPES}
 
 
+class AIDraftRequest(BaseModel):
+    response_type: str
+
+
+@api_router.post("/family/requests/{req_id}/ai-draft")
+async def ai_draft_response(req_id: str, payload: AIDraftRequest):
+    """Generate a warm, teacher-tone draft response using Claude Sonnet 4.5.
+    The teacher always reviews and approves before publishing.
+    """
+    doc = await db.family_requests.find_one({"id": req_id}, {"_id": 0})
+    if not doc:
+        raise HTTPException(status_code=404, detail="Request not found")
+    badges = await db.issued_badges.find(
+        {"student_id": doc["student_id"]}, {"_id": 0}
+    ).sort("issued_at", -1).to_list(10)
+    badge_summary = ", ".join(
+        f"{b['template_name']} ({b['category']})" for b in badges[:5]
+    ) or "no badges yet"
+
+    api_key = os.environ.get("EMERGENT_LLM_KEY")
+    if not api_key:
+        raise HTTPException(status_code=500, detail="LLM key not configured")
+
+    try:
+        from emergentintegrations.llm.chat import LlmChat, UserMessage
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"LLM library unavailable: {e}")
+
+    system = (
+        "You are OpenLab's warm, growth-oriented teacher assistant. "
+        "Draft a short 2-3 sentence response from Ms. Chen to the family. "
+        "Use growth language (not deficit language). Be specific to the student. "
+        "Never promise grades, rankings, or high-stakes recommendations. "
+        "The teacher will approve or edit your draft before sending."
+    )
+    user_text = (
+        f"Student: {doc['student_name']}\n"
+        f"Badges earned so far: {badge_summary}\n"
+        f"Family request type: {doc['request_type']}\n"
+        f"Family note: {doc.get('note') or '(no note)'}\n"
+        f"Teacher's chosen response type: {payload.response_type}\n\n"
+        "Draft the response now."
+    )
+    try:
+        chat = LlmChat(
+            api_key=api_key,
+            session_id=f"family-draft-{req_id}",
+            system_message=system,
+        ).with_model("anthropic", "claude-sonnet-4-5-20250929")
+        draft = await chat.send_message(UserMessage(text=user_text))
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"AI draft failed: {e}")
+    return {"draft_note": str(draft).strip()}
+
+
 app.include_router(api_router)
 
 app.add_middleware(

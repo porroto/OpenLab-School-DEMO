@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { listFamilyRequests, respondFamilyRequest, getFamilyResponseTypes } from "@/lib/api";
+import { listFamilyRequests, respondFamilyRequest, getFamilyResponseTypes, aiDraftResponse } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
-import { Inbox, MessageSquare, Send, Loader2, CheckCircle2 } from "lucide-react";
+import { Inbox, MessageSquare, Send, Loader2, CheckCircle2, Sparkles } from "lucide-react";
 
 const fmtDateTime = (iso) => {
   try {
@@ -23,6 +23,23 @@ export default function TeacherInbox({ onResponded }) {
   const [responseType, setResponseType] = useState("");
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [drafting, setDrafting] = useState(false);
+
+  const draftWithAI = async () => {
+    if (!active || !responseType) return;
+    setDrafting(true);
+    try {
+      const { draft_note } = await aiDraftResponse(active.id, {
+        response_type: responseType,
+      });
+      setNote(draft_note);
+      toast.success("Draft ready — please review & edit before sending");
+    } catch {
+      toast.error("Could not generate AI draft");
+    } finally {
+      setDrafting(false);
+    }
+  };
 
   const refresh = async () => {
     const [reqs, types] = await Promise.all([
@@ -145,15 +162,30 @@ export default function TeacherInbox({ onResponded }) {
                   </div>
                 </div>
                 <div>
-                  <label className="text-[10px] tracking-[0.2em] uppercase font-bold text-slate-500 mb-1 block">
-                    Message to family
-                  </label>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="text-[10px] tracking-[0.2em] uppercase font-bold text-slate-500">
+                      Message to family
+                    </label>
+                    <button
+                      data-testid="ai-draft-btn"
+                      type="button"
+                      onClick={draftWithAI}
+                      disabled={!responseType || drafting}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-blue-700 hover:text-blue-900 disabled:text-slate-400"
+                    >
+                      {drafting ? (
+                        <><Loader2 className="w-3 h-3 animate-spin" /> Drafting…</>
+                      ) : (
+                        <><Sparkles className="w-3 h-3" /> Draft with AI</>
+                      )}
+                    </button>
+                  </div>
                   <Textarea
                     data-testid="respond-note"
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
-                    rows={3}
-                    placeholder="A short, warm recommendation the family will see."
+                    rows={4}
+                    placeholder="A short, warm recommendation the family will see. Or click Draft with AI."
                   />
                 </div>
                 <div className="text-xs text-slate-500 flex items-center gap-1.5">
