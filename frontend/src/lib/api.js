@@ -30,3 +30,9 @@ export const getFamilyResponseTypes = () =>
   api.get("/family/response-types").then((r) => r.data);
 export const aiDraftResponse = (id, payload) =>
   api.post(`/family/requests/${id}/ai-draft`, payload).then((r) => r.data);
+export const updateConsent = (sid, share_consent) =>
+  api.patch(`/students/${sid}/consent`, { share_consent }).then((r) => r.data);
+export const getPublicBadge = (id) =>
+  api.get(`/public/badges/${id}`).then((r) => r.data);
+export const getAdminAudit = () =>
+  api.get("/admin/audit").then((r) => r.data);

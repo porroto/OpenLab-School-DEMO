@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import {
-  getStudents, getFamilyOverview, listFamilyRequests, createFamilyRequest,
+  getStudents, getFamilyOverview, listFamilyRequests, createFamilyRequest, updateConsent,
 } from "@/lib/api";
 import { BadgeIcon } from "./BadgeIcon";
 import { Button } from "@/components/ui/button";
@@ -10,8 +10,10 @@ import { Input } from "@/components/ui/input";
 import {
   Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter,
 } from "@/components/ui/dialog";
+import { Switch } from "@/components/ui/switch";
 import {
   Sparkles, Heart, MessageSquare, Loader2, CheckCircle2, Send, GraduationCap, TrendingUp,
+  Lock,
 } from "lucide-react";
 
 const initials = (name = "") =>
@@ -65,6 +67,17 @@ export default function FamilyView() {
   const student = overview?.student;
   const growth = overview?.growth;
   const recent = overview?.recent_badges || [];
+
+  const toggleConsent = async () => {
+    const next = !student.share_consent;
+    try {
+      await updateConsent(student.id, next);
+      toast.success(next ? "Public sharing enabled" : "Public sharing turned off");
+      load(student.id);
+    } catch {
+      toast.error("Could not update consent");
+    }
+  };
 
   const openModal = () => {
     setRequestType(overview?.request_types?.[0] || "");
@@ -135,6 +148,34 @@ export default function FamilyView() {
               {s.name.split(" ")[0]}
             </button>
           ))}
+        </div>
+      </div>
+
+      {/* Privacy consent */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 flex items-start justify-between gap-4 flex-wrap">
+        <div className="flex items-start gap-3">
+          <div className="w-9 h-9 rounded-lg bg-slate-900 text-white inline-flex items-center justify-center shrink-0">
+            <Lock className="w-4 h-4" />
+          </div>
+          <div>
+            <div className="font-display font-semibold text-slate-900">
+              Public badge sharing
+            </div>
+            <div className="text-sm text-slate-600 mt-0.5 max-w-xl">
+              When on, family & teachers can share a public verification link for each badge
+              (only first name is shown). Off by default — your child&apos;s portfolio stays private.
+            </div>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-slate-500">
+            {student.share_consent ? "Sharing on" : "Private"}
+          </span>
+          <Switch
+            data-testid="consent-toggle"
+            checked={!!student.share_consent}
+            onCheckedChange={toggleConsent}
+          />
         </div>
       </div>
 

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 import { getStudents, getBadges } from "@/lib/api";
 import { BadgeIcon } from "./BadgeIcon";
 import { BadgeCard } from "./BadgeCard";
@@ -229,8 +230,9 @@ export default function StudentView({ initialStudentId }) {
                     className="flex-1 rounded-full border-slate-300"
                     onClick={() => {
                       navigator.clipboard?.writeText(
-                        `${window.location.origin}/dashboard?badge=${selectedBadge.id}`
+                        `${window.location.origin}/badges/${selectedBadge.id}`
                       );
+                      toast.success("Public verification link copied");
                     }}
                   >
                     <Share2 className="w-4 h-4 mr-1.5" /> Copy share link

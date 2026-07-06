@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { getAdminStats } from "@/lib/api";
+import { getAdminStats, getAdminAudit } from "@/lib/api";
 import { BadgeIcon } from "./BadgeIcon";
 import {
   Users, GraduationCap, ShieldCheck, TrendingUp, Sparkles, CheckCircle2,
@@ -49,11 +49,12 @@ const BarRow = ({ label, count, max, color = "#2563EB" }) => {
 
 export default function AdminView() {
   const [stats, setStats] = useState(null);
+  const [audit, setAudit] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    getAdminStats()
-      .then(setStats)
+    Promise.all([getAdminStats(), getAdminAudit()])
+      .then(([s, a]) => { setStats(s); setAudit(a); })
       .finally(() => setLoading(false));
   }, []);
 
@@ -244,6 +245,33 @@ export default function AdminView() {
           </div>
         </div>
       </div>
+
+      {/* Compliance audit widget */}
+      {audit && (
+        <div
+          data-testid="admin-audit"
+          className="rounded-2xl border border-slate-200 bg-white p-5 flex items-start justify-between gap-6 flex-wrap"
+        >
+          <div className="flex items-start gap-3">
+            <div className="w-9 h-9 rounded-lg bg-slate-900 text-white inline-flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="text-[10px] tracking-[0.2em] uppercase font-bold text-slate-500">
+                Compliance audit log
+              </div>
+              <div className="font-display font-semibold text-slate-900">
+                {audit.ai_draft_count} AI draft{audit.ai_draft_count === 1 ? "" : "s"} ·{" "}
+                {audit.family_request_count} family request{audit.family_request_count === 1 ? "" : "s"}
+              </div>
+              <div className="text-xs text-slate-600 mt-0.5 max-w-xl">
+                Every AI draft is logged with prompt, model, and timestamp. Teachers always approve
+                before publishing — schools can audit any interaction.
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

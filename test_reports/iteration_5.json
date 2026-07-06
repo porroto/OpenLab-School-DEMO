@@ -1,0 +1,33 @@
+{
+  "summary": "Iteration 5 (Phase 2 iter 4) verified: public badge privacy gate, consent PATCH + Family toggle roundtrip, /badges/:id route (private + public states), admin audit widget, and StudentView share URL format. Backend 4/4 endpoints pass. Frontend 5/6 checks pass; one minor missing data-testid on private state wrapper.",
+  "tested_scope": ["backend", "frontend", "integration"],
+  "passed": [
+    "GET /api/public/badges/{id} with consent=false returns {private:true, reason:...}",
+    "GET /api/public/badges/invalid-id returns HTTP 404",
+    "PATCH /api/students/{sid}/consent {share_consent:true|false} updates and returns student doc",
+    "After consent=true, GET /api/public/badges/{id} returns {private:false, badge:{...}, student_first_name:'Maya', student_grade:'Grade 8', issuer:'OpenLab S.A.T.'} — no last name, no wallet_address in response",
+    "GET /api/admin/audit returns {ai_drafts, family_requests, ai_draft_count, family_request_count}; observed ai_draft_count=0, family_request_count=6 (matches prior iterations)",
+    "Frontend /badges/{id} private state renders Lock icon + 'This portfolio is private' + reason text",
+    "Frontend /badges/{id} public state renders [data-testid=public-badge-page], shows 'Maya' (first name only, no 'Rivera'), 'OpenLab Portfolio', 'Verified', and visible [data-testid=public-copy-btn]",
+    "FamilyView [data-testid=consent-toggle] roundtrip works: aria-checked flips false->true and persists (verified by re-fetching /badges/:id and seeing public state)",
+    "AdminView [data-testid=admin-audit] visible with text '0 AI drafts · 6 family requests'",
+    "StudentView badge detail dialog [data-testid=badge-share-btn] copies 'https://.../badges/{badge_id}' (no legacy ?badge= query); toast 'Public verification link copied' shown"
+  ],
+  "failed": [
+    {
+      "area": "Frontend / PublicBadge.jsx",
+      "issue": "The private and not-found states are rendered inside <Wrapper> which does NOT carry [data-testid=public-badge-page]; the testid is only on the public (consented) state root div. Review request states the page should use that testid — automated tests targeting the private state via [data-testid=public-badge-page] will fail.",
+      "evidence": "grep of /app/frontend/src/pages/PublicBadge.jsx shows data-testid=\"public-badge-page\" only on line 73 (public branch). Playwright wait_for_selector timed out on private view even though UI renders correctly.",
+      "priority": "MEDIUM"
+    }
+  ],
+  "not_tested": [
+    "POST /api/family/requests/{id}/ai-draft audit-log side effect (skipped to avoid latency + external LLM call; code review confirms unconditional insert into db.ai_drafts after successful draft; ai_draft_count=0 in current DB is consistent with no drafts created yet)"
+  ],
+  "action_items": [
+    "Add data-testid=\"public-badge-page\" to the <Wrapper> in /app/frontend/src/pages/PublicBadge.jsx so private and not-found states also expose the testid (e.g., wrap or pass data-testid to Wrapper root). This makes the private-state UI testable via the documented selector."
+  ],
+  "success_rate": {"backend": "100%", "frontend": "~90%"},
+  "retest_needed": false,
+  "full_testing_deferred": true
+}

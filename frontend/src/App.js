@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Toaster } from "sonner";
 import Landing from "@/pages/Landing";
 import Dashboard from "@/pages/Dashboard";
+import PublicBadge from "@/pages/PublicBadge";
 
 function App() {
   return (
@@ -12,6 +13,7 @@ function App() {
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/badges/:id" element={<PublicBadge />} />
         </Routes>
       </BrowserRouter>
     </div>

@@ -33,6 +33,7 @@ class Student(BaseModel):
     avatar_seed: str
     wallet_address: str  # visual only "0x...abcd"
     class_name: str
+    share_consent: bool = False  # family opt-in for public badge pages
 
 
 class BadgeTemplate(BaseModel):
@@ -185,6 +186,11 @@ async def seed_data():
     await db.issued_badges.update_many(
         {"template_name": "Digital Wallet Setup"},
         {"$set": {"template_name": "OpenLab Portfolio", "icon": "FolderHeart"}},
+    )
+    # Ensure every student has a share_consent flag (default False for privacy)
+    await db.students.update_many(
+        {"share_consent": {"$exists": False}},
+        {"$set": {"share_consent": False}},
     )
 
 
@@ -424,6 +430,57 @@ class AIDraftRequest(BaseModel):
     response_type: str
 
 
+class ConsentUpdate(BaseModel):
+    share_consent: bool
+
+
+@api_router.patch("/students/{student_id}/consent")
+async def update_consent(student_id: str, payload: ConsentUpdate):
+    res = await db.students.update_one(
+        {"id": student_id}, {"$set": {"share_consent": payload.share_consent}}
+    )
+    if res.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Student not found")
+    doc = await db.students.find_one({"id": student_id}, {"_id": 0})
+    return doc
+
+
+@api_router.get("/public/badges/{badge_id}")
+async def public_badge(badge_id: str):
+    """Publicly viewable badge page (privacy-gated).
+    Returns a redacted view if the student has not opted-in to sharing.
+    """
+    badge = await db.issued_badges.find_one({"id": badge_id}, {"_id": 0})
+    if not badge:
+        raise HTTPException(status_code=404, detail="Badge not found")
+    student = await db.students.find_one({"id": badge["student_id"]}, {"_id": 0})
+    if not student:
+        raise HTTPException(status_code=404, detail="Student not found")
+    if not student.get("share_consent", False):
+        return {"private": True, "reason": "The family has not enabled public sharing for this portfolio."}
+    first_name = student["name"].split(" ")[0]
+    return {
+        "private": False,
+        "badge": {
+            "id": badge["id"],
+            "template_name": badge["template_name"],
+            "category": badge["category"],
+            "level": badge["level"],
+            "icon": badge["icon"],
+            "color": badge["color"],
+            "teacher_name": badge["teacher_name"],
+            "note": badge.get("note", ""),
+            "issued_at": badge["issued_at"],
+            "tx_hash": badge["tx_hash"],
+            "ipfs_cid": badge["ipfs_cid"],
+            "verified": badge.get("verified", True),
+        },
+        "student_first_name": first_name,
+        "student_grade": student["grade"],
+        "issuer": "OpenLab S.A.T.",
+    }
+
+
 @api_router.post("/family/requests/{req_id}/ai-draft")
 async def ai_draft_response(req_id: str, payload: AIDraftRequest):
     """Generate a warm, teacher-tone draft response using Claude Sonnet 4.5.
@@ -472,7 +529,33 @@ async def ai_draft_response(req_id: str, payload: AIDraftRequest):
         draft = await chat.send_message(UserMessage(text=user_text))
     except Exception as e:
         raise HTTPException(status_code=502, detail=f"AI draft failed: {e}")
-    return {"draft_note": str(draft).strip()}
+    draft_text = str(draft).strip()
+    # Audit log: schools can prove that AI suggested, teacher approved.
+    await db.ai_drafts.insert_one({
+        "id": str(uuid.uuid4()),
+        "request_id": req_id,
+        "student_id": doc["student_id"],
+        "student_name": doc.get("student_name", ""),
+        "response_type": payload.response_type,
+        "prompt": user_text,
+        "draft": draft_text,
+        "model": "anthropic/claude-sonnet-4-5-20250929",
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    })
+    return {"draft_note": draft_text}
+
+
+@api_router.get("/admin/audit")
+async def admin_audit():
+    """Compliance audit log for schools: family requests + AI drafts."""
+    drafts = await db.ai_drafts.find({}, {"_id": 0}).sort("created_at", -1).to_list(100)
+    requests_ = await db.family_requests.find({}, {"_id": 0}).sort("created_at", -1).to_list(100)
+    return {
+        "ai_drafts": drafts,
+        "family_requests": requests_,
+        "ai_draft_count": len(drafts),
+        "family_request_count": len(requests_),
+    }
 
 
 app.include_router(api_router)
