@@ -28,6 +28,12 @@ Combined public website + role-based dashboard MVP for OpenLabs powered by S.A.T
 - Student view: profile hero (name, grade, wallet), badge wallet grid, badge detail dialog (tx hash + IPFS CID + share/close).
 - Backend endpoints: `/api/students`, `/api/badge-templates`, `/api/evidence/{sid}/{tid}`, `/api/badges` (list, filter by student), `/api/badges/issue`.
 
+## Phase 2 — Iteration 1 (Feb 2026) ✅
+- **Portfolio language migration**: renamed "Digital Wallet Setup" → **OpenLab Portfolio** across seed, DB (idempotent migration on startup for legacy templates & issued badges), landing, and student UI. Wallet jargon retained in admin/tech views only.
+- **Admin/School-Leader dashboard** unlocked in role switcher — 4 impact stat cards, by-category & by-level bar breakdowns, teacher adoption list, recent verification records feed. Endpoint: `GET /api/admin/stats`.
+- **Docs & metadata artifacts** written to `/app/docs/` (openlab_portfolio_badge.md, openlab_portfolio_badge_instructions.md, portfolio_language_migration.md) and `/app/metadata/openlab_portfolio_metadata.json`.
+- Testing agent iteration_2: **100 % backend + 100 % frontend**, no failures.
+
 ## Phase 2 — Backlog
 ### P0
 - Admin/School dashboard: badge activity, teacher adoption, verification records, impact metrics
