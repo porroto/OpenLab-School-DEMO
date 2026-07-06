@@ -28,6 +28,13 @@ Combined public website + role-based dashboard MVP for OpenLabs powered by S.A.T
 - Student view: profile hero (name, grade, wallet), badge wallet grid, badge detail dialog (tx hash + IPFS CID + share/close).
 - Backend endpoints: `/api/students`, `/api/badge-templates`, `/api/evidence/{sid}/{tid}`, `/api/badges` (list, filter by student), `/api/badges/issue`.
 
+## Phase 2 — Iteration 3 (Feb 2026) ✅ · AI-suggested growth summaries
+- **Claude Sonnet 4.5** (via Emergent Universal LLM Key + `emergentintegrations`) drafts warm, 2-3-sentence teacher responses from student badge history + family request context.
+- **"Draft with AI"** button lives inside the Teacher Inbox Respond dialog; teacher always edits & approves before publishing (matches the "AI suggests, teacher approves" principle).
+- **Backend endpoint**: `POST /api/family/requests/{id}/ai-draft` → `{ draft_note }`. Uses `anthropic/claude-sonnet-4-5-20250929`.
+- **Env**: `EMERGENT_LLM_KEY` added to `/app/backend/.env`.
+- Testing agent iteration_4: **100 % backend + 100 % frontend**, no failures. Response time ~6-7s.
+
 ## Phase 2 — Iteration 2 (Feb 2026) ✅
 - **OpenLab Family View** unlocked as 4th role — growth story hero (student name, plain-language summary, strengths chips, suggested next step), recent badges with per-category friendly explanations, and guidance-request history.
 - **Family Learning Request** modal: 7 request-type options (Explore a new strength / Reinforce an area / Understand progress / Enrichment challenge / Support at home / Ask about a badge / Schedule conversation) + optional area & note.
