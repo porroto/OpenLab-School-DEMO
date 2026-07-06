@@ -28,6 +28,13 @@ Combined public website + role-based dashboard MVP for OpenLabs powered by S.A.T
 - Student view: profile hero (name, grade, wallet), badge wallet grid, badge detail dialog (tx hash + IPFS CID + share/close).
 - Backend endpoints: `/api/students`, `/api/badge-templates`, `/api/evidence/{sid}/{tid}`, `/api/badges` (list, filter by student), `/api/badges/issue`.
 
+## Phase 2 — Iteration 2 (Feb 2026) ✅
+- **OpenLab Family View** unlocked as 4th role — growth story hero (student name, plain-language summary, strengths chips, suggested next step), recent badges with per-category friendly explanations, and guidance-request history.
+- **Family Learning Request** modal: 7 request-type options (Explore a new strength / Reinforce an area / Understand progress / Enrichment challenge / Support at home / Ask about a badge / Schedule conversation) + optional area & note.
+- **Teacher Request Inbox** at top of TeacherView with pending badge count + Respond dialog offering 7 structured response types (Recommend next badge, Home activity, Classroom support, Enrichment/Reinforcement pathway, Schedule meeting, Private note). Teacher always approves — AI does not publish.
+- **Backend**: `/api/family/overview/{sid}`, `/api/family/requests` (GET/POST), `/api/family/requests/{id}/respond`, `/api/family/response-types`.
+- Testing agent iteration_3: **100 % backend + 100 % frontend**, no failures.
+
 ## Phase 2 — Iteration 1 (Feb 2026) ✅
 - **Portfolio language migration**: renamed "Digital Wallet Setup" → **OpenLab Portfolio** across seed, DB (idempotent migration on startup for legacy templates & issued badges), landing, and student UI. Wallet jargon retained in admin/tech views only.
 - **Admin/School-Leader dashboard** unlocked in role switcher — 4 impact stat cards, by-category & by-level bar breakdowns, teacher adoption list, recent verification records feed. Endpoint: `GET /api/admin/stats`.
