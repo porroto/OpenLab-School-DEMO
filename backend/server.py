@@ -51,6 +51,55 @@ class Evidence(BaseModel):
     kind: str  # 'project' | 'quiz' | 'reflection' | 'file'
 
 
+REQUEST_TYPES = [
+    "Explore a new strength",
+    "Reinforce an area",
+    "Understand my child's progress",
+    "Request an enrichment challenge",
+    "Support learning at home",
+    "Ask about a specific badge",
+    "Schedule a conversation",
+]
+
+RESPONSE_TYPES = [
+    "Recommend next badge",
+    "Recommend home activity",
+    "Recommend classroom support",
+    "Suggest enrichment pathway",
+    "Suggest reinforcement pathway",
+    "Schedule meeting",
+    "Add private teacher note",
+]
+
+
+class FamilyRequestCreate(BaseModel):
+    student_id: str
+    request_type: str
+    area: Optional[str] = ""
+    note: Optional[str] = ""
+
+
+class FamilyRequestRespond(BaseModel):
+    response_type: str
+    response_note: Optional[str] = ""
+    teacher_name: Optional[str] = "Ms. Chen"
+
+
+class FamilyRequest(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    student_id: str
+    student_name: str = ""
+    request_type: str
+    area: str = ""
+    note: str = ""
+    status: str = "pending"  # pending | responded
+    response_type: Optional[str] = None
+    response_note: Optional[str] = None
+    teacher_name: Optional[str] = None
+    created_at: str = ""
+    responded_at: Optional[str] = None
+
+
 class IssueBadgeRequest(BaseModel):
     student_id: str
     template_id: str
@@ -262,6 +311,113 @@ async def admin_stats():
         "teacher_adoption": [{"teacher": k, "count": v} for k, v in sorted(by_teacher.items(), key=lambda x: -x[1])],
         "recent_activity": recent_activity,
     }
+
+
+# -------------------- Family View --------------------
+
+def _growth_highlights(badges):
+    if not badges:
+        return {
+            "summary": "Just beginning their OpenLab learning journey.",
+            "strengths": [],
+            "suggested_next": "Ask your child to log in and set up their OpenLab Portfolio.",
+        }
+    by_cat = {}
+    for b in badges:
+        by_cat[b["category"]] = by_cat.get(b["category"], 0) + 1
+    strengths = [c for c, _ in sorted(by_cat.items(), key=lambda x: -x[1])[:3]]
+    cat_copy = {
+        "STEM": "STEM exploration",
+        "Digital Literacy": "digital literacy",
+        "Community": "collaboration and teamwork",
+        "Onboarding": "getting started with OpenLab",
+    }
+    friendly = [cat_copy.get(s, s.lower()) for s in strengths]
+    if len(friendly) == 1:
+        summary = f"Showing growth in {friendly[0]}."
+    elif len(friendly) == 2:
+        summary = f"Showing growth in {friendly[0]} and {friendly[1]}."
+    else:
+        summary = f"Showing growth in {friendly[0]}, {friendly[1]}, and {friendly[2]}."
+
+    # Suggest next: a category the student hasn't explored much
+    priority = ["STEM", "Digital Literacy", "Community"]
+    next_cat = next((p for p in priority if p not in strengths), None)
+    if next_cat == "STEM":
+        nxt = "Try a beginner STEM Explorer challenge focused on observation and reflection."
+    elif next_cat == "Digital Literacy":
+        nxt = "Try a Digital Literacy challenge on safe, ethical use of tools online."
+    elif next_cat == "Community":
+        nxt = "Try a peer collaboration project — pair with a classmate to build something together."
+    else:
+        nxt = "Keep exploring! Ask the teacher what's next in the portfolio."
+    return {"summary": summary, "strengths": strengths, "suggested_next": nxt}
+
+
+@api_router.get("/family/overview/{student_id}")
+async def family_overview(student_id: str):
+    student = await db.students.find_one({"id": student_id}, {"_id": 0})
+    if not student:
+        raise HTTPException(status_code=404, detail="Student not found")
+    badges = await db.issued_badges.find({"student_id": student_id}, {"_id": 0}).sort("issued_at", -1).to_list(1000)
+    highlights = _growth_highlights(badges)
+    return {
+        "student": student,
+        "recent_badges": badges[:3],
+        "total_badges": len(badges),
+        "growth": highlights,
+        "request_types": REQUEST_TYPES,
+    }
+
+
+@api_router.post("/family/requests", response_model=FamilyRequest)
+async def create_family_request(payload: FamilyRequestCreate):
+    student = await db.students.find_one({"id": payload.student_id}, {"_id": 0})
+    if not student:
+        raise HTTPException(status_code=404, detail="Student not found")
+    req = FamilyRequest(
+        student_id=payload.student_id,
+        student_name=student["name"],
+        request_type=payload.request_type,
+        area=payload.area or "",
+        note=payload.note or "",
+        created_at=datetime.now(timezone.utc).isoformat(),
+    )
+    await db.family_requests.insert_one(req.model_dump())
+    return req
+
+
+@api_router.get("/family/requests", response_model=List[FamilyRequest])
+async def list_family_requests(student_id: Optional[str] = None, status: Optional[str] = None):
+    q = {}
+    if student_id:
+        q["student_id"] = student_id
+    if status:
+        q["status"] = status
+    docs = await db.family_requests.find(q, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    return docs
+
+
+@api_router.post("/family/requests/{req_id}/respond", response_model=FamilyRequest)
+async def respond_to_family_request(req_id: str, payload: FamilyRequestRespond):
+    doc = await db.family_requests.find_one({"id": req_id}, {"_id": 0})
+    if not doc:
+        raise HTTPException(status_code=404, detail="Request not found")
+    update = {
+        "status": "responded",
+        "response_type": payload.response_type,
+        "response_note": payload.response_note or "",
+        "teacher_name": payload.teacher_name or "Ms. Chen",
+        "responded_at": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.family_requests.update_one({"id": req_id}, {"$set": update})
+    doc.update(update)
+    return doc
+
+
+@api_router.get("/family/response-types")
+async def get_response_types():
+    return {"request_types": REQUEST_TYPES, "response_types": RESPONSE_TYPES}
 
 
 app.include_router(api_router)

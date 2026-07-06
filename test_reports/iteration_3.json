@@ -1,0 +1,23 @@
+{
+  "summary": "Phase 2 iter 2 - Family View + Teacher Inbox loop verified end-to-end (backend 4/4 endpoints, frontend full loop across all 4 roles).",
+  "tested_scope": ["backend", "frontend", "integration"],
+  "passed": [
+    "GET /api/family/overview/{sid} returns student, recent_badges (2), total_badges, growth {summary, strengths, suggested_next} and request_types (7).",
+    "POST /api/family/requests creates request with status=pending and stored student_name (Maya Rivera).",
+    "GET /api/family/requests?student_id=... returns per-student requests; ?status=pending returns pending across students.",
+    "POST /api/family/requests/{id}/respond flips status to responded and stores response_type, response_note, teacher_name (Ms. Chen), responded_at.",
+    "GET /api/family/response-types returns request_types (7) and response_types (7).",
+    "RoleSwitcher has all 4 roles enabled (role-btn-teacher, role-btn-student, role-btn-admin, role-btn-family present in DOM).",
+    "FamilyView renders: family-view, 'Signed in as Family', 'My child's OpenLab Portfolio', 5 child picker chips (Maya/Jordan/Amelia/Liam/Sofia), growth story hero with student name + summary + Onboarding strength chip + suggested next step, family-recent-badges list, and request-guidance-btn.",
+    "request-guidance-btn opens family-request-dialog with request-type buttons, request-area input, request-note textarea, request-submit-btn; submission adds row to family-request-history with 'Awaiting teacher' badge.",
+    "Teacher role shows teacher-inbox at top with pending count and Respond button per row. Clicking respond-btn opens teacher-respond-dialog with response-type buttons + respond-note textarea + respond-submit-btn.",
+    "After respond-submit, request is removed from teacher inbox (respond-btn count went 1 -> 0) and appears in Family view as 'Teacher responded' with response_type ('Recommend next badge') visible.",
+    "Regression: Student view still shows 'portfolio' language; Admin view loads with admin-view, teacher-adoption-list, verification-records and correct counts (5 badges, 80% adoption, 1 teacher, 6 templates)."
+  ],
+  "failed": [],
+  "action_items": [],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "retest_needed": false,
+  "full_testing_deferred": true,
+  "notes": "Pre-existing seed request from earlier curl ('Explore a new strength - They love building things') was consumed by the Respond flow during test; two additional test requests were created by T1 (one via curl, one via UI). This is expected."
+}

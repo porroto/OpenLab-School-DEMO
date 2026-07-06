@@ -18,3 +18,13 @@ export const issueBadge = (payload) =>
   api.post("/badges/issue", payload).then((r) => r.data);
 export const getAdminStats = () =>
   api.get("/admin/stats").then((r) => r.data);
+export const getFamilyOverview = (sid) =>
+  api.get(`/family/overview/${sid}`).then((r) => r.data);
+export const listFamilyRequests = (params) =>
+  api.get("/family/requests", { params }).then((r) => r.data);
+export const createFamilyRequest = (payload) =>
+  api.post("/family/requests", payload).then((r) => r.data);
+export const respondFamilyRequest = (id, payload) =>
+  api.post(`/family/requests/${id}/respond`, payload).then((r) => r.data);
+export const getFamilyResponseTypes = () =>
+  api.get("/family/response-types").then((r) => r.data);

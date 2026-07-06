@@ -6,6 +6,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { BadgeIcon } from "./BadgeIcon";
+import TeacherInbox from "./TeacherInbox";
 import {
   ArrowRight, CheckCircle2, FileText, Loader2, ShieldCheck, Sparkles, User2,
 } from "lucide-react";
@@ -95,6 +96,9 @@ export default function TeacherView({ onBadgeIssued }) {
 
   return (
     <div data-testid="teacher-view" className="space-y-8">
+      {/* Family requests inbox (only shown if pending requests exist) */}
+      <TeacherInbox />
+
       {/* Header banner */}
       <div className="rounded-2xl border border-slate-200 bg-white p-6 flex items-start justify-between gap-6 flex-wrap">
         <div>

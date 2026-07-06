@@ -5,6 +5,7 @@ import RoleSwitcher from "@/components/RoleSwitcher";
 import TeacherView from "@/components/TeacherView";
 import StudentView from "@/components/StudentView";
 import AdminView from "@/components/AdminView";
+import FamilyView from "@/components/FamilyView";
 
 export default function Dashboard() {
   const [role, setRole] = useState("teacher");
@@ -69,6 +70,7 @@ export default function Dashboard() {
           />
         )}
         {role === "admin" && <AdminView key={`a-${refreshKey}`} />}
+        {role === "family" && <FamilyView key={`f-${refreshKey}`} />}
       </main>
     </div>
   );
