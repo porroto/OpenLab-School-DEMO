@@ -2,11 +2,20 @@ import React from "react";
 import { Link } from "react-router-dom";
 import {
   ShieldCheck, Sparkles, GraduationCap, Users, ArrowRight, CheckCircle2,
-  Wallet, Beaker, Award, LineChart, School, ChevronRight, FolderHeart,
+  Wallet, Beaker, Award, LineChart, School, ChevronRight, FolderHeart, LogIn,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/lib/auth";
 
-const NavBar = () => (
+// REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
+const startGoogleLogin = () => {
+  const redirectUrl = window.location.origin + "/dashboard";
+  window.location.href = `https://auth.emergentagent.com/?redirect=${encodeURIComponent(redirectUrl)}`;
+};
+
+const NavBar = () => {
+  const { user } = useAuth();
+  return (
   <header className="fixed top-0 inset-x-0 z-40 border-b border-slate-200/70 bg-white/80 backdrop-blur-md">
     <div className="max-w-7xl mx-auto flex items-center justify-between px-6 h-16">
       <a data-testid="brand-home" href="/" className="flex items-center gap-2">
@@ -25,15 +34,27 @@ const NavBar = () => (
         <a href="#pilot" className="hover:text-slate-900">For Schools</a>
       </nav>
       <div className="flex items-center gap-3">
-        <Link to="/dashboard" data-testid="nav-launch-dashboard">
-          <Button size="sm" className="bg-slate-900 hover:bg-slate-800 text-white rounded-full">
-            Launch dashboard <ArrowRight className="w-4 h-4 ml-1" />
+        {user ? (
+          <Link to="/dashboard" data-testid="nav-launch-dashboard">
+            <Button size="sm" className="bg-slate-900 hover:bg-slate-800 text-white rounded-full">
+              Open dashboard <ArrowRight className="w-4 h-4 ml-1" />
+            </Button>
+          </Link>
+        ) : (
+          <Button
+            data-testid="nav-signin-btn"
+            size="sm"
+            onClick={startGoogleLogin}
+            className="bg-slate-900 hover:bg-slate-800 text-white rounded-full"
+          >
+            <LogIn className="w-4 h-4 mr-1" /> Sign in with Google
           </Button>
-        </Link>
+        )}
       </div>
     </div>
   </header>
-);
+  );
+};
 
 const Hero = () => (
   <section className="relative pt-32 pb-24 overflow-hidden bg-[#0A192F] text-white">
@@ -56,11 +77,14 @@ const Hero = () => (
           No crypto knowledge required.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <Link to="/dashboard" data-testid="hero-cta-primary">
-            <Button size="lg" className="bg-white text-slate-900 hover:bg-slate-100 rounded-full px-6">
-              Try the teacher demo <ArrowRight className="w-4 h-4 ml-1.5" />
-            </Button>
-          </Link>
+          <Button
+            data-testid="hero-cta-primary"
+            size="lg"
+            onClick={startGoogleLogin}
+            className="bg-white text-slate-900 hover:bg-slate-100 rounded-full px-6"
+          >
+            <LogIn className="w-4 h-4 mr-1.5" /> Sign in with Google
+          </Button>
           <a href="#pilot" data-testid="hero-cta-secondary">
             <Button size="lg" variant="outline" className="rounded-full px-6 border-white/25 bg-transparent text-white hover:bg-white/10 hover:text-white">
               Bring OpenLab to your school

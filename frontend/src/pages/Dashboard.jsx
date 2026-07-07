@@ -1,21 +1,27 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Sparkles, ArrowLeft } from "lucide-react";
+import { Sparkles, ArrowLeft, LogOut } from "lucide-react";
 import RoleSwitcher from "@/components/RoleSwitcher";
 import TeacherView from "@/components/TeacherView";
 import StudentView from "@/components/StudentView";
 import AdminView from "@/components/AdminView";
 import FamilyView from "@/components/FamilyView";
+import { useAuth } from "@/lib/auth";
+import { Button } from "@/components/ui/button";
 
 export default function Dashboard() {
-  const [role, setRole] = useState("teacher");
+  const { user, logout } = useAuth();
+  const [role, setRole] = useState(user?.role || "teacher");
   const [activeStudentId, setActiveStudentId] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
+
+  useEffect(() => {
+    if (user?.role) setRole(user.role);
+  }, [user]);
 
   // When a badge is issued, both views should refresh
   const onBadgeIssued = (badge) => {
     setRefreshKey((k) => k + 1);
-    // Auto-jump to student view of that student to complete the "aha" moment
     setActiveStudentId(badge.student_id);
     setTimeout(() => setRole("student"), 800);
   };
@@ -27,7 +33,7 @@ export default function Dashboard() {
   return (
     <div data-testid="dashboard-page" className="min-h-screen bg-slate-50">
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto flex items-center justify-between px-6 h-16">
+        <div className="max-w-7xl mx-auto flex items-center justify-between px-6 h-16 gap-4 flex-wrap">
           <div className="flex items-center gap-6">
             <Link
               to="/"
@@ -52,7 +58,35 @@ export default function Dashboard() {
               <ArrowLeft className="w-4 h-4" /> Back to site
             </Link>
           </div>
-          <RoleSwitcher role={role} setRole={setRole} />
+          <div className="flex items-center gap-3 flex-wrap">
+            <RoleSwitcher role={role} setRole={setRole} />
+            {user && (
+              <div
+                data-testid="user-chip"
+                className="flex items-center gap-2 rounded-full border border-slate-200 bg-white pl-1 pr-3 py-1"
+              >
+                {user.picture ? (
+                  <img src={user.picture} alt="" className="w-6 h-6 rounded-full" />
+                ) : (
+                  <span className="w-6 h-6 rounded-full bg-slate-900 text-white text-xs flex items-center justify-center font-bold">
+                    {(user.name || user.email)[0].toUpperCase()}
+                  </span>
+                )}
+                <span className="text-sm text-slate-800 max-w-[140px] truncate">
+                  {user.name || user.email}
+                </span>
+                <Button
+                  data-testid="logout-btn"
+                  size="sm"
+                  variant="ghost"
+                  onClick={logout}
+                  className="h-7 px-2"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                </Button>
+              </div>
+            )}
+          </div>
         </div>
       </header>
 

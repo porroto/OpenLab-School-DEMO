@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter, HTTPException
+from fastapi import FastAPI, APIRouter, HTTPException, Request, Response, Depends
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -6,11 +6,12 @@ import os
 import logging
 import hashlib
 import secrets
+import httpx
 from pathlib import Path
 from pydantic import BaseModel, Field
 from typing import List, Optional
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 
 
 ROOT_DIR = Path(__file__).parent
@@ -174,6 +175,17 @@ async def seed_data():
     if await db.badge_templates.count_documents({}) == 0:
         docs = [BadgeTemplate(**t).model_dump() for t in SEED_TEMPLATES]
         await db.badge_templates.insert_many(docs)
+    # Role map: pre-seed demo emails so first Google login auto-lands in right role
+    demo_roles = {
+        "teacher.demo@openlab.test": "teacher",
+        "admin.demo@openlab.test": "admin",
+        "family.demo@openlab.test": "family",
+        "student.demo@openlab.test": "student",
+    }
+    for email, role in demo_roles.items():
+        await db.role_map.update_one(
+            {"email": email}, {"$setOnInsert": {"email": email, "role": role}}, upsert=True
+        )
     # Portfolio language migration: rename any legacy "Digital Wallet Setup" template
     await db.badge_templates.update_many(
         {"name": "Digital Wallet Setup"},
@@ -558,6 +570,125 @@ async def admin_audit():
     }
 
 
+# -------------------- Emergent Google Auth --------------------
+
+class User(BaseModel):
+    user_id: str
+    email: str
+    name: str
+    picture: Optional[str] = None
+    role: str = "student"
+
+
+async def _resolve_role(email: str) -> str:
+    doc = await db.role_map.find_one({"email": email.lower()}, {"_id": 0})
+    return doc["role"] if doc else "student"
+
+
+async def current_user(request: Request) -> User:
+    """Reads session_token from cookie first, then Authorization header."""
+    token = request.cookies.get("session_token")
+    if not token:
+        auth = request.headers.get("authorization", "")
+        if auth.lower().startswith("bearer "):
+            token = auth.split(" ", 1)[1].strip()
+    if not token:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    session = await db.user_sessions.find_one({"session_token": token}, {"_id": 0})
+    if not session:
+        raise HTTPException(status_code=401, detail="Invalid session")
+    exp = session["expires_at"]
+    if isinstance(exp, str):
+        exp = datetime.fromisoformat(exp)
+    if exp.tzinfo is None:
+        exp = exp.replace(tzinfo=timezone.utc)
+    if exp < datetime.now(timezone.utc):
+        raise HTTPException(status_code=401, detail="Session expired")
+    user = await db.users.find_one({"user_id": session["user_id"]}, {"_id": 0})
+    if not user:
+        raise HTTPException(status_code=401, detail="User not found")
+    return User(**user)
+
+
+class SessionExchange(BaseModel):
+    session_id: str
+
+
+@api_router.post("/auth/session")
+async def auth_session(payload: SessionExchange, response: Response):
+    """Exchange the URL-fragment session_id for a persistent session_token cookie."""
+    async with httpx.AsyncClient(timeout=15) as client:
+        r = await client.get(
+            "https://demobackend.emergentagent.com/auth/v1/env/oauth/session-data",
+            headers={"X-Session-ID": payload.session_id},
+        )
+    if r.status_code != 200:
+        raise HTTPException(status_code=401, detail="Session exchange failed")
+    data = r.json()
+    email = (data.get("email") or "").lower()
+    if not email:
+        raise HTTPException(status_code=400, detail="No email from provider")
+    session_token = data["session_token"]
+    picture = data.get("picture", "")
+    name = data.get("name", email.split("@")[0])
+
+    existing = await db.users.find_one({"email": email}, {"_id": 0})
+    if existing:
+        user_id = existing["user_id"]
+        await db.users.update_one(
+            {"user_id": user_id},
+            {"$set": {"name": name, "picture": picture}},
+        )
+    else:
+        user_id = f"user_{uuid.uuid4().hex[:12]}"
+        role = await _resolve_role(email)
+        await db.users.insert_one({
+            "user_id": user_id,
+            "email": email,
+            "name": name,
+            "picture": picture,
+            "role": role,
+            "created_at": datetime.now(timezone.utc).isoformat(),
+        })
+
+    expires_at = datetime.now(timezone.utc) + timedelta(days=7)
+    await db.user_sessions.insert_one({
+        "user_id": user_id,
+        "session_token": session_token,
+        "expires_at": expires_at,
+        "created_at": datetime.now(timezone.utc),
+    })
+    response.set_cookie(
+        key="session_token",
+        value=session_token,
+        max_age=7 * 24 * 60 * 60,
+        httponly=True,
+        secure=True,
+        samesite="none",
+        path="/",
+    )
+    user = await db.users.find_one({"user_id": user_id}, {"_id": 0})
+    return {"user": User(**user).model_dump()}
+
+
+@api_router.get("/auth/me", response_model=User)
+async def auth_me(user: User = Depends(current_user)):
+    return user
+
+
+@api_router.post("/auth/logout")
+async def auth_logout(request: Request, response: Response):
+    token = request.cookies.get("session_token")
+    if not token:
+        auth = request.headers.get("authorization", "")
+        if auth.lower().startswith("bearer "):
+            token = auth.split(" ", 1)[1].strip()
+    if token:
+        await db.user_sessions.delete_one({"session_token": token})
+    response.delete_cookie("session_token", path="/", samesite="none", secure=True)
+    return {"ok": True}
+
+
 app.include_router(api_router)
 
 app.add_middleware(
@@ -566,6 +697,7 @@ app.add_middleware(
     allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["*"],
 )
 
 logging.basicConfig(level=logging.INFO)

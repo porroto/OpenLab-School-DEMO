@@ -231,8 +231,8 @@ export default function TeacherView({ onBadgeIssued }) {
                       </div>
                     ) : (
                       <ul className="space-y-2" data-testid="evidence-list">
-                        {evidence.map((e, i) => (
-                          <li key={i} className="flex gap-3 rounded-lg bg-slate-50 border border-slate-100 p-3">
+                        {evidence.map((e) => (
+                          <li key={e.label} className="flex gap-3 rounded-lg bg-slate-50 border border-slate-100 p-3">
                             <FileText className="w-4 h-4 mt-0.5 text-slate-500 shrink-0" />
                             <div className="text-sm">
                               <div className="font-medium text-slate-900">{e.label}</div>

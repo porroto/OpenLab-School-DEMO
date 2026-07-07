@@ -28,6 +28,14 @@ Combined public website + role-based dashboard MVP for OpenLabs powered by S.A.T
 - Student view: profile hero (name, grade, wallet), badge wallet grid, badge detail dialog (tx hash + IPFS CID + share/close).
 - Backend endpoints: `/api/students`, `/api/badge-templates`, `/api/evidence/{sid}/{tid}`, `/api/badges` (list, filter by student), `/api/badges/issue`.
 
+## Phase 2 — Iteration 5 (Feb 2026) ✅ · Emergent Google Auth
+- **Emergent-managed Google login** at Landing (`Sign in with Google` button) and hero CTA. Dynamic `window.location.origin + '/dashboard'` redirect (no hardcoded fallbacks).
+- **Backend**: `POST /api/auth/session` (session_id exchange via `demobackend.emergentagent.com/auth/v1/env/oauth/session-data`), `GET /api/auth/me`, `POST /api/auth/logout`. httpOnly `session_token` cookie (7-day, `secure`, `samesite=none`, tz-aware expiry).
+- **Role mapping**: `role_map` collection seeded with 4 demo emails (teacher/admin/family/student). New emails default to `student`. Role stored on user doc.
+- **Frontend**: `AuthProvider` (3-state: null/user/false), synchronous `session_id=` short-circuit in AppRouter, `AuthCallback` with `useRef` guard, `ProtectedRoute` wraps `/dashboard`.
+- **Dashboard header**: user chip with avatar + name + logout button. RoleSwitcher retained as a demo pivot but defaults to the authenticated user's role.
+- Docs: `/app/auth_testing.md` + updated `/app/memory/test_credentials.md`.
+
 ## Phase 2 — Iteration 4 (Feb 2026) ✅ · Shareable public badge page + Privacy/consent layer
 - **Public badge page** at `/badges/:id` — visual-only verified credential card that anyone (parents, colleges, employers) can view via a link. Shows only **first name + grade** (never last name or wallet address).
 - **Privacy-by-default gate**: `Student.share_consent` defaults to `false`. Unshared badges show a Lock + "This portfolio is private" state.

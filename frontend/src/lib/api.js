@@ -3,7 +3,7 @@ import axios from "axios";
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 export const API = `${BACKEND_URL}/api`;
 
-export const api = axios.create({ baseURL: API });
+export const api = axios.create({ baseURL: API, withCredentials: true });
 
 export const getStudents = () => api.get("/students").then((r) => r.data);
 export const getStudent = (id) => api.get(`/students/${id}`).then((r) => r.data);
@@ -36,3 +36,7 @@ export const getPublicBadge = (id) =>
   api.get(`/public/badges/${id}`).then((r) => r.data);
 export const getAdminAudit = () =>
   api.get("/admin/audit").then((r) => r.data);
+export const authSession = (session_id) =>
+  api.post("/auth/session", { session_id }).then((r) => r.data);
+export const authMe = () => api.get("/auth/me").then((r) => r.data);
+export const authLogout = () => api.post("/auth/logout").then((r) => r.data);
