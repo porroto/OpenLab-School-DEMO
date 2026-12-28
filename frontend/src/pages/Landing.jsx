@@ -48,11 +48,11 @@ const Hero = () => (
         <h1 className="mt-6 font-display font-bold tracking-tight text-4xl sm:text-5xl lg:text-6xl leading-[1.05]">
           Recognize real learning.
           <br />
-          <span className="text-sky-300">Verified for life.</span>
+          <span className="text-sky-300">Reviewed by teachers.</span>
         </h1>
         <p className="mt-6 text-lg text-slate-300 max-w-xl leading-relaxed">
           OpenLab helps teachers award <strong className="text-white font-semibold">Smart Academic Tokens</strong> —
-          tamper-proof badges that capture the projects, skills, and growth your students actually achieve.
+          teacher-issued badges that capture the projects, skills, and growth your students actually achieve.
           No crypto knowledge required.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
@@ -69,7 +69,7 @@ const Hero = () => (
         </div>
         <div className="mt-10 flex items-center gap-6 text-sm text-slate-400">
           <div className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400" /> Classroom-first design</div>
-          <div className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400" /> Privacy-safe by default</div>
+          <div className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-400" /> Sample data only</div>
         </div>
       </div>
 
@@ -81,7 +81,7 @@ const Hero = () => (
             <div className="flex items-center justify-between">
               <span className="text-[10px] tracking-[0.2em] uppercase text-slate-300 font-bold">Smart Academic Token</span>
               <span className="inline-flex items-center gap-1 text-[11px] text-emerald-300 bg-emerald-400/10 px-2 py-0.5 rounded-md">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse-slow" /> Verified
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse-slow" /> Sample badge
               </span>
             </div>
             <div className="mt-6 flex items-center gap-4">
@@ -104,7 +104,7 @@ const Hero = () => (
               </div>
             </div>
             <div className="mt-4 rounded-lg bg-black/30 border border-white/10 p-3 font-mono-tag text-[11px] text-slate-300 flex items-center justify-between">
-              <span>tx 0x7a3f5c...9b2c</span>
+              <span>Demo badge · sample data</span>
               <ShieldCheck className="w-4 h-4 text-sky-300" />
             </div>
           </div>
@@ -127,11 +127,11 @@ const Mission = () => (
         <p>
           Report cards summarize a semester. But real learning is granular — the moment a student
           debugs their code, presents a project, or mentors a peer. OpenLab captures those
-          moments as verifiable academic credentials students carry for life.
+          moments as badges backed by evidence a teacher has reviewed.
         </p>
         <p>
-          Every S.A.T. — Smart Academic Token — is issued by a real teacher, backed by real
-          evidence, and recorded on an open, tamper-proof ledger. No hype. No speculation.
+          Every S.A.T. — Smart Academic Token — is designed to be issued by a teacher and backed by
+          real evidence. This demo uses sample students and sample badges. No hype. No speculation.
           Just recognition that finally sticks.
         </p>
       </div>
@@ -141,7 +141,7 @@ const Mission = () => (
 
 const HOW_STEPS = [
   { Icon: GraduationCap, title: "Teachers issue", body: "Pick a badge template, review evidence, click issue. One minute or less." },
-  { Icon: Beaker, title: "Students collect", body: "Every badge lands in the student's academic wallet with a verifiable record." },
+  { Icon: Beaker, title: "Students collect", body: "Every badge lands in the student's portfolio with the teacher's name and date." },
   { Icon: ShieldCheck, title: "Admins review", body: "School leaders see progress, teacher adoption, and program impact in real time." },
   { Icon: Users, title: "Families understand", body: "Parents see plain-language explanations of what their child actually learned." },
 ];
@@ -191,19 +191,19 @@ const SATProtocol = () => (
         </h2>
         <p className="mt-6 text-slate-700 text-lg leading-relaxed">
           S.A.T. is a <strong className="text-slate-900">credential protocol, not a financial product.</strong>
-          Every badge carries evidence, an issuing teacher, and a permanent record — so credentials remain
-          meaningful long after graduation.
+          Every badge carries evidence, an issuing teacher, and a date — so families can
+          see what it was for.
         </p>
         <ul className="mt-8 space-y-4 text-slate-700">
-          <li className="flex gap-3"><CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" /> <span><strong className="text-slate-900">Tamper-proof:</strong> a badge can&apos;t be forged or edited after issuing.</span></li>
-          <li className="flex gap-3"><CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" /> <span><strong className="text-slate-900">Student-owned:</strong> credentials travel with the student, not the platform.</span></li>
-          <li className="flex gap-3"><CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" /> <span><strong className="text-slate-900">Human-first:</strong> Web3 is under the hood — teachers never see a wallet unless they want to.</span></li>
+          <li className="flex gap-3"><CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" /> <span><strong className="text-slate-900">Evidence-backed:</strong> each badge is tied to work a teacher has reviewed.</span></li>
+          <li className="flex gap-3"><CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" /> <span><strong className="text-slate-900">Student-owned:</strong> our goal is for credentials to travel with the student, not the platform.</span></li>
+          <li className="flex gap-3"><CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" /> <span><strong className="text-slate-900">Human-first:</strong> a teacher makes the decision on every badge.</span></li>
         </ul>
       </div>
       <div className="lg:col-span-7">
         <div className="grid grid-cols-2 gap-4">
           {[
-            { icon: FolderHeart, title: "OpenLab Portfolio", body: "Every student builds a learning portfolio that stores verified badges." },
+            { icon: FolderHeart, title: "OpenLab Portfolio", body: "Every student builds a learning portfolio that stores teacher-issued badges." },
             { icon: Beaker, title: "STEM Projects", body: "Recognize real prototyping, iteration, and reflection." },
             { icon: ShieldCheck, title: "Digital Literacy", body: "Award safe, ethical, and effective use of technology." },
             { icon: Award, title: "Community", body: "Peer collaboration, mentorship, and school citizenship." },
@@ -228,7 +228,7 @@ const PilotCTA = () => (
     <div className="relative max-w-5xl mx-auto px-6 text-center">
       <div className="text-xs tracking-[0.2em] uppercase font-bold text-sky-300">For schools & pilot partners</div>
       <h2 className="mt-4 font-display font-semibold text-3xl md:text-5xl leading-tight">
-        Bring verifiable learning to your classroom.
+        Bring evidence-based recognition to your classroom.
       </h2>
       <p className="mt-5 text-slate-300 max-w-2xl mx-auto text-lg">
         We&apos;re onboarding a small cohort of early pilot schools this term. Teachers get free access,
@@ -251,7 +251,7 @@ const PilotCTA = () => (
       </div>
       <div className="mt-14 flex flex-wrap justify-center gap-8 text-sm text-slate-400">
         <div className="flex items-center gap-2"><LineChart className="w-4 h-4" /> Admin impact reporting</div>
-        <div className="flex items-center gap-2"><ShieldCheck className="w-4 h-4" /> FERPA-aware by design</div>
+        <div className="flex items-center gap-2"><ShieldCheck className="w-4 h-4" /> Demo uses sample data only</div>
         <div className="flex items-center gap-2"><Users className="w-4 h-4" /> Family-friendly summaries</div>
       </div>
     </div>
@@ -268,7 +268,7 @@ const Footer = () => (
         <span className="font-display font-semibold text-slate-900">OpenLab</span>
         <span>· powered by S.A.T.</span>
       </div>
-      <div>© {new Date().getFullYear()} OpenLab Smart Academic Token LLC.</div>
+      <div>© {new Date().getFullYear()} OpenLab</div>
     </div>
   </footer>
 );

@@ -227,7 +227,7 @@ export default function FamilyView() {
                   </div>
                 </div>
                 <span className="inline-flex items-center gap-1 text-[11px] text-emerald-700 bg-emerald-50 px-2 py-1 rounded-md shrink-0">
-                  <CheckCircle2 className="w-3 h-3" /> Verified
+                  <CheckCircle2 className="w-3 h-3" /> Teacher-issued
                 </span>
               </li>
             ))}

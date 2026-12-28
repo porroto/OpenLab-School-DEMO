@@ -42,9 +42,8 @@ export const BadgeCard = ({ badge, onClick }) => {
       <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 px-2 py-1 rounded-md">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse-slow" />
-          Verified on-chain
+          Issued by teacher
         </span>
-        <span className="font-mono-tag text-[11px] text-slate-500">{badge.tx_hash}</span>
       </div>
     </button>
   );

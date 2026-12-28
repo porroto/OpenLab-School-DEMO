@@ -77,7 +77,7 @@ export default function TeacherView({ onBadgeIssued }) {
       });
       setJustIssued(badge);
       toast.success(`Badge issued to ${selectedStudent.name}`, {
-        description: `${badge.template_name} · Verified on-chain`,
+        description: `${badge.template_name} · Added to portfolio`,
       });
       // small delay so teacher sees the success confirmation state
       setTimeout(() => onBadgeIssued && onBadgeIssued(badge), 1400);
@@ -262,12 +262,9 @@ export default function TeacherView({ onBadgeIssued }) {
                       <CheckCircle2 className="w-5 h-5 text-emerald-600 mt-0.5" />
                       <div className="text-sm">
                         <div className="font-semibold text-emerald-900">
-                          Badge issued & verified on-chain
+                          Badge issued
                         </div>
-                        <div className="text-emerald-800 font-mono-tag text-xs mt-0.5">
-                          {justIssued.tx_hash}
-                        </div>
-                        <div className="text-emerald-700 mt-1 text-xs">Redirecting to student wallet…</div>
+                        <div className="text-emerald-700 mt-1 text-xs">Opening student portfolio…</div>
                       </div>
                     </div>
                   ) : (

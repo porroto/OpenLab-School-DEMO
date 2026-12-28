@@ -44,7 +44,7 @@ export default function StudentView({ initialStudentId }) {
   if (!student) {
     return (
       <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-slate-500">
-        Loading student wallet…
+        Loading student portfolio…
       </div>
     );
   }
@@ -71,7 +71,7 @@ export default function StudentView({ initialStudentId }) {
               </div>
               <div className="mt-3 inline-flex items-center gap-2 rounded-md bg-white/10 border border-white/10 px-2.5 py-1 text-xs">
                 <ShieldCheck className="w-3.5 h-3.5 text-sky-300" />
-                Verified Learning Record
+                Learning Record
               </div>
             </div>
           </div>
@@ -85,7 +85,7 @@ export default function StudentView({ initialStudentId }) {
               </div>
               <div className="rounded-xl bg-white/5 border border-white/10 p-4">
                 <div className="text-[10px] tracking-[0.2em] uppercase font-bold text-slate-300">
-                  Verified
+                  Teacher-issued
                 </div>
                 <div className="font-display font-bold text-3xl mt-1 text-emerald-300">
                   {badges.length}
@@ -127,7 +127,7 @@ export default function StudentView({ initialStudentId }) {
               My OpenLab Portfolio
             </div>
             <div className="mt-1 font-display font-semibold text-xl text-slate-900">
-              Verified learning achievements
+              Teacher-issued badges
             </div>
           </div>
         </div>
@@ -141,7 +141,7 @@ export default function StudentView({ initialStudentId }) {
               Portfolio is empty
             </div>
             <div className="text-sm text-slate-500 mt-1 max-w-sm mx-auto">
-              Once a teacher issues a badge, it appears in this portfolio — verified and permanent.
+              Once a teacher issues a badge, it appears in this portfolio.
             </div>
           </div>
         ) : (
@@ -186,10 +186,10 @@ export default function StudentView({ initialStudentId }) {
                       </DialogTitle>
                     </DialogHeader>
                     <DialogDescription className="sr-only">
-                      Verified {selectedBadge.category} badge issued by {selectedBadge.teacher_name}.
+                      {selectedBadge.category} badge issued by {selectedBadge.teacher_name}.
                     </DialogDescription>
                     <div className="text-sm text-white/80 mt-1 inline-flex items-center gap-1.5">
-                      <CheckCircle2 className="w-4 h-4" /> Verified on-chain
+                      <CheckCircle2 className="w-4 h-4" /> Issued by teacher
                     </div>
                   </div>
                 </div>
@@ -208,18 +208,6 @@ export default function StudentView({ initialStudentId }) {
                   <div>
                     <div className="text-[10px] tracking-[0.2em] uppercase font-bold text-slate-500">Issued on</div>
                     <div className="mt-1 text-slate-900">{fmtDateTime(selectedBadge.issued_at)}</div>
-                  </div>
-                  <div className="col-span-2">
-                    <div className="text-[10px] tracking-[0.2em] uppercase font-bold text-slate-500">Verification record</div>
-                    <div className="mt-1 font-mono-tag text-xs text-slate-700 break-all">
-                      {selectedBadge.tx_hash}
-                    </div>
-                  </div>
-                  <div className="col-span-2">
-                    <div className="text-[10px] tracking-[0.2em] uppercase font-bold text-slate-500">Metadata record</div>
-                    <div className="mt-1 font-mono-tag text-xs text-slate-700 break-all">
-                      {selectedBadge.ipfs_cid}
-                    </div>
                   </div>
                 </div>
                 <div className="flex gap-2 pt-2">
