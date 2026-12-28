@@ -82,12 +82,12 @@ export default function AdminView() {
             OpenLab · School Impact
           </div>
           <div className="mt-1 text-sm text-slate-600">
-            Live view of badge activity, portfolio adoption, and verification records.
+            Live view of badge activity, portfolio adoption, and issued badges.
           </div>
         </div>
         <div className="flex items-center gap-2 rounded-lg bg-emerald-50 border border-emerald-100 px-3 py-2 text-sm text-emerald-700">
           <Sparkles className="w-4 h-4" />
-          {stats.verified_badges} of {stats.total_badges} badges verified on-chain
+          {stats.total_badges} badges issued by teachers
         </div>
       </div>
 
@@ -97,7 +97,7 @@ export default function AdminView() {
           Icon={Award}
           label="Badges issued"
           value={stats.total_badges}
-          sub="Verified learning credentials"
+          sub="Teacher-issued badges"
         />
         <StatCard
           Icon={Users}
@@ -110,7 +110,7 @@ export default function AdminView() {
           Icon={GraduationCap}
           label="Active teachers"
           value={stats.active_teachers}
-          sub="Issuing verified badges"
+          sub="Issuing badges"
         />
         <StatCard
           Icon={Layers}
@@ -194,7 +194,7 @@ export default function AdminView() {
             <div className="p-5 border-b border-slate-100 flex items-center justify-between">
               <div>
                 <div className="text-[10px] tracking-[0.2em] uppercase font-bold text-slate-500">
-                  Verification records
+                  Issued badges
                 </div>
                 <div className="mt-0.5 font-display font-semibold text-slate-900">
                   Recent badge activity
@@ -204,7 +204,7 @@ export default function AdminView() {
             </div>
             {stats.recent_activity.length === 0 ? (
               <div className="p-10 text-center text-sm text-slate-500">
-                No verification records yet. Ask a teacher to issue a badge.
+                No badges issued yet. Ask a teacher to issue a badge.
               </div>
             ) : (
               <ul className="divide-y divide-slate-100" data-testid="verification-records">
@@ -230,10 +230,7 @@ export default function AdminView() {
                       </div>
                       <div className="mt-1.5 flex items-center gap-3">
                         <span className="inline-flex items-center gap-1 text-[11px] text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">
-                          <CheckCircle2 className="w-3 h-3" /> Verified
-                        </span>
-                        <span className="font-mono-tag text-[11px] text-slate-500 truncate">
-                          {r.tx_hash}
+                          <CheckCircle2 className="w-3 h-3" /> Teacher-issued
                         </span>
                       </div>
                     </div>
